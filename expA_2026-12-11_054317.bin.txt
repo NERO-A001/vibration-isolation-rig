@@ -1,0 +1,10 @@
+seconds since 10, total: 74076, rate 7200 
+seconds since 20, total: 201052, rate 12633 
+seconds since 31, total: 328028, rate 12406 
+seconds since 41, total: 455004, rate 12334 
+seconds since 51, total: 581980, rate 12322 
+seconds since 61, total: 704860, rate 12262 
+seconds since 71, total: 827740, rate 12191 
+seconds since 81, total: 950620, rate 12099 
+seconds since 92, total: 1073500, rate 12054 
+seconds since 102, total: 1196380, rate 12019 

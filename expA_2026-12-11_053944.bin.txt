@@ -1,0 +1,5 @@
+seconds since 10, total: 69980, rate 6817 
+seconds since 21, total: 192860, rate 11999 
+seconds since 31, total: 315740, rate 12000 
+seconds since 41, total: 438620, rate 12000 
+seconds since 51, total: 561500, rate 11999 
