@@ -266,7 +266,7 @@ def plot(all_results, path="transmissibility.png"):
     ax.yaxis.set_major_formatter(plain)
 
     ax.set_xlabel("Motor spin frequency (Hz)", color=TEXT)
-    ax.set_ylabel("B/A, vertical (cup ÷ board beside the motor)", color=TEXT)
+    ax.set_ylabel("B/A, vertical (cup ÷ base beside the mount)", color=TEXT)
     ax.set_title("How much vertical vibration reaches the cup: tape mount vs foam pads",
                  color=TEXT, fontsize=11, loc="left")
     ax.grid(True, color="#e6e6e6", linewidth=0.6)

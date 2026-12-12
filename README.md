@@ -1,13 +1,14 @@
 # Vibration isolation rig
 
-A bench rig that measures how much vibration a mount lets through. A motor with an off-centre mass shakes a base board. One accelerometer (A) sits on the base beside the motor; another (B) sits on top of a 375 g cup resting on the mount under test. Sweeping the motor speed and comparing the cup's vertical shaking with the base's gives **B/A**, the share of the vibration that gets through, at each frequency.
+A bench rig that measures how much vibration a mount lets through. A motor with an off-centre mass shakes a plywood base board. One accelerometer (A) sits on the base right beside the cup; another (B) sits on top of the 375 g cup, which rests on the mount under test. Sweeping the motor speed and comparing the cup's vertical shaking with the base's gives **B/A**, the share of the vibration that gets through, at each frequency.
+
+![The rig from the side: the motor at the left end of the plywood base, the cup on three foam pads with sensor B on top, and sensor A on the base beside the cup](photos/rig-side.jpg)
+
+*The rig with the foam-pad mount: motor at the left end of the base, the cup on three foam pads with sensor B on top, sensor A on the base beside the cup.*
 
 **Result:** between 54 and 59 Hz, three small EVA foam pads let **30–140× less** vertical vibration reach the cup than a taped mount, which resonated there with B/A of 6–10.
 
 ![B/A against motor spin frequency for the tape mount and the foam pads](transmissibility.png)
-
-<!-- Photos to add: the whole rig from the top and the side, sensor A beside the motor,
-     the cup with B on top, the three pads close up, the breadboard and driver wiring. -->
 
 ## Hardware
 
@@ -16,10 +17,22 @@ A bench rig that measures how much vibration a mount lets through. A motor with 
 | Arduino Uno (ATmega328P, 16 MHz) | Runs bare-metal C firmware, with no Arduino libraries |
 | 2 × MPU-6050 accelerometer boards (GY-521) | ±2 g range, 500 samples/s each, 184 Hz low-pass filter. A at I2C address 0x68, B at 0x69 |
 | 130 DC motor with a servo horn and a screw | The off-centre mass that shakes the base |
+| Plywood base board, standing on stacks of foam at its ends | Carries the motor, sensor A and the mount |
 | ULN2003 driver module and a 6 V battery pack | Switch the motor from the Arduino's PWM pin |
 | Cup, 375 g, 10 cm tall | The load on the mount |
 | Mount 1: tape | Meant to be rigid |
 | Mount 2: three foam pads | Each 5 layers of 2 mm EVA: 8 × 8 mm, 10 mm tall, 7 cm apart |
+
+<table>
+  <tr>
+    <td width="50%"><img src="photos/pads-closeup.jpg" alt="Two of the three foam pads under the cup, sensor A on the base beside it, and a foam stack under the base board"></td>
+    <td width="50%"><img src="photos/cup-top.jpg" alt="Sensor B taped to the top of the cup"></td>
+  </tr>
+  <tr>
+    <td>Two of the three foam pads under the cup, with sensor A on the base beside it. The base board stands on stacks of foam.</td>
+    <td>Sensor B, taped to the top of the cup.</td>
+  </tr>
+</table>
 
 ### Wiring
 
@@ -33,6 +46,10 @@ A bench rig that measures how much vibration a mount lets through. A motor with 
 | INT | D2 (INT0), through 1 kΩ | D3 (INT1), through 1 kΩ |
 
 Motor: +6 V → motor → one ULN2003 output. D9 drives the driver inputs IN2 and IN3 together. Battery −, driver − and Arduino GND are joined.
+
+![The rig from above: the motor at the left, the cup with sensor B, sensor A beside the cup, and the breadboard, Arduino Uno, ULN2003 driver and battery pack on the right](photos/rig-top.jpg)
+
+*From above: the breadboard and Arduino Uno (top right), the ULN2003 driver (bottom right) and the 4 × AA battery pack.*
 
 ## Firmware (`logger2.c`)
 
@@ -99,8 +116,8 @@ Run it from the folder with the `.bin` files: `python rig_analysis.py` (needs nu
 ## What went wrong
 
 - **Motor noise on the I2C bus.** About 2,000 transfers failed per run, from about 400 in the fastest step to about 5 in the slowest. Worse, a few percent of readings (up to about 5%, depending on the sensor and axis) arrived corrupted but with a valid checksum, such as `0xFEFE` (about 0 g instead of about 1 g). The checksum is computed after the I2C read, so it only protects the serial link to the laptop, not the read itself. Left in, these readings made the smallest signals read several times too high; the analysis removes them.
-- **Sensor saturation.** At the fastest speeds, sensor A beside the motor hit its ±2 g limit, so the steps above 59 Hz (tape) and 64 Hz (pads) are left out.
-- **The base board isn't rigid.** With both sensors taped side by side on the base, B/A was 0.93–1.00 at 25 Hz, so the two sensors agree within about 7%. At higher speeds it ranged from 0.45 to 1.8 depending on where B sat. B/A is therefore the cup compared with the board beside the motor, not a textbook transmissibility. The tape-versus-pads comparison is still fair, because A and the cup sat in the same places for both mounts.
+- **Sensor saturation.** At the fastest speeds, sensor A on the base hit its ±2 g limit, so the steps above 59 Hz (tape) and 64 Hz (pads) are left out.
+- **The base board isn't rigid.** With both sensors taped side by side on the base, B/A was 0.93–1.00 at 25 Hz, so the two sensors agree within about 7%. At higher speeds it ranged from 0.45 to 1.8 depending on where B sat. B/A is therefore the cup compared with one spot on the board beside it, not a textbook transmissibility. The board also stands on foam feet rather than being clamped down. The tape-versus-pads comparison is still fair, because A and the cup sat in the same places for both mounts.
 - **The rigid mount wasn't rigid**, so the experiment became a comparison of a stiff mount and a soft one.
 - **Build problems.** The screw that forms the off-centre mass came off at full speed and was taped back on. The I2C bus sometimes stuck at power-up, so the firmware now frees it at start-up. After re-wiring, one interrupt wire sat in the wrong breadboard row, which silenced sensor A until I traced it. The first sweep only reached 21–60 Hz, so I changed the duty list.
 
@@ -108,7 +125,7 @@ Run it from the folder with the `.bin` files: `python rig_analysis.py` (needs nu
 
 - Switch the sensors to the ±4 g range so the fastest steps stay on scale.
 - Cut the motor noise: a capacitor across the motor terminals, twisted motor leads and shorter I2C wires.
-- Clamp the base to something heavy, and measure the input right under the mount instead of beside the motor.
+- Take the base off its foam feet and clamp it to something heavy, and measure the input right under the mount rather than beside it.
 - Test a second isolator material.
 - Predict the pads' resonance from their static deflection under the cup and compare it with the tap test.
 
@@ -121,4 +138,5 @@ Run it from the folder with the `.bin` files: `python rig_analysis.py` (needs nu
 | `rig_analysis.py` | Analysis: writes `results.csv` and `transmissibility.png` |
 | `results.csv` | B/A for every speed step of every sweep |
 | `transmissibility.png` | The plot above |
+| `photos/` | Photos of the rig |
 | `expA_2026-12-11_*.bin` (+ `.txt`) | Raw data and capture logs (see Experiments) |
